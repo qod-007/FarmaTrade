@@ -1,6 +1,7 @@
 package com.farmatrade.logistics.controller;
 
 import com.farmatrade.logistics.dto.LogisticsAcceptResult;
+import com.farmatrade.logistics.dto.LogisticsChoiceResponse;
 import com.farmatrade.logistics.dto.OptInRequest;
 import com.farmatrade.logistics.entity.LogisticsRequest;
 import com.farmatrade.logistics.service.LogisticsRequestService;
@@ -31,7 +32,7 @@ public class LogisticsRequestController {
      */
     @PostMapping("/api/logistics/requests")
     @ResponseStatus(HttpStatus.CREATED)
-    public LogisticsRequest createFromLotWin(@Valid @RequestBody OptInRequest optInRequest) {
+    public LogisticsChoiceResponse createFromLotWin(@Valid @RequestBody OptInRequest optInRequest) {
         return logisticsRequestService.createFromLotWin(optInRequest);
     }
 

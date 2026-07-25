@@ -1,7 +1,7 @@
 package com.farmatrade.logistics.controller;
 
 import com.farmatrade.logistics.dto.Truck;
-import com.farmatrade.logistics.dto.TruckBooking;
+import com.farmatrade.logistics.entity.LogisticsRequest;
 import com.farmatrade.logistics.service.TruckMockService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,17 +24,15 @@ public class TruckBookingController {
         return truckMockService.getFleet();
     }
 
-    @GetMapping("/api/logistics/truck-bookings/{bookingId}")
-    public TruckBooking getBooking(@PathVariable Long bookingId) {
-        return truckMockService.getBooking(bookingId);
-    }
-
     /**
-     * Admin/mock-only endpoint: advances a booking BOOKED -> PICKED_UP -> DELIVERED.
-     * There is no real carrier API behind this; it exists purely to simulate progress.
+     * Admin/mock-only endpoint: advances a logistics request's truck booking status
+     * BOOKED -> PICKED_UP -> DELIVERED. {id} is the logistics request id (a booking is just a
+     * status + truck reference on that request now, not a separate object). There is no real
+     * carrier API behind this; it exists purely to simulate progress, alongside
+     * TruckReleaseScheduler which does the same thing automatically once the mock ETA passes.
      */
-    @PostMapping("/api/logistics/truck-bookings/{bookingId}/advance")
-    public TruckBooking advance(@PathVariable Long bookingId) {
-        return truckMockService.advanceStatus(bookingId);
+    @PostMapping("/api/logistics/truck-bookings/{id}/advance")
+    public LogisticsRequest advance(@PathVariable Long id) {
+        return truckMockService.advanceStatus(id);
     }
 }

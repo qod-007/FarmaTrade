@@ -3,11 +3,13 @@ package com.farmatrade.logistics.service;
 import com.farmatrade.logistics.dto.ColdStorageMatch;
 import com.farmatrade.logistics.dto.GeoPoint;
 import com.farmatrade.logistics.dto.LogisticsAcceptResult;
+import com.farmatrade.logistics.dto.LogisticsChoiceResponse;
 import com.farmatrade.logistics.dto.OptInRequest;
-import com.farmatrade.logistics.dto.TruckBooking;
-import com.farmatrade.logistics.dto.WeatherRisk;
+import com.farmatrade.logistics.dto.TruckBookingResult;
+import com.farmatrade.logistics.dto.WeatherSnapshot;
 import com.farmatrade.logistics.entity.LogisticsRequest;
 import com.farmatrade.logistics.entity.LogisticsRequestStatus;
+import com.farmatrade.logistics.entity.TruckBookingStatus;
 import com.farmatrade.logistics.repository.LogisticsRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,15 +39,28 @@ public class LogisticsRequestService {
         this.truckMockService = truckMockService;
     }
 
+    /**
+     * Geocodes the pickup address once here (and stores the result) so accept() never has to
+     * geocode again -- and so the weather snapshot shown at decision time uses the real pickup
+     * coordinates rather than a placeholder.
+     */
     @Transactional
-    public LogisticsRequest createFromLotWin(OptInRequest optInRequest) {
+    public LogisticsChoiceResponse createFromLotWin(OptInRequest optInRequest) {
         LogisticsRequest request = new LogisticsRequest();
         request.setLotId(optInRequest.lotId());
         request.setFarmerId(optInRequest.farmerId());
         request.setBuyerId(optInRequest.buyerId());
         request.setFarmerAddress(optInRequest.farmerAddress());
         request.setStatus(LogisticsRequestStatus.PENDING_CHOICE);
-        return logisticsRequestRepository.save(request);
+
+        GeoPoint origin = geocodingClient.geocode(optInRequest.farmerAddress());
+        request.setLatitude(origin.latitude());
+        request.setLongitude(origin.longitude());
+        logisticsRequestRepository.save(request);
+
+        WeatherSnapshot weatherSnapshot = weatherClient.getSnapshot(origin, optInRequest.farmerAddress());
+
+        return new LogisticsChoiceResponse(request.getId(), request.getLotId(), request.getStatus(), weatherSnapshot);
     }
 
     public LogisticsRequest getById(Long id) {
@@ -65,18 +80,17 @@ public class LogisticsRequestService {
                     "Logistics request " + id + " is " + request.getStatus() + ", expected PENDING_CHOICE.");
         }
 
-        GeoPoint origin = geocodingClient.geocode(request.getFarmerAddress());
+        GeoPoint origin = new GeoPoint(request.getLatitude(), request.getLongitude());
         List<ColdStorageMatch> matches = coldStorageMatchingService.findNearby(origin);
-        WeatherRisk weatherRisk = weatherClient.checkSpoilageRisk(origin);
-        TruckBooking truckBooking = truckMockService.bookTruck(request.getId());
+        WeatherSnapshot weatherSnapshot = weatherClient.getSnapshot(origin, request.getFarmerAddress());
+        TruckBookingResult truckBooking = truckMockService.bookNearestAvailable(origin, request.getId());
 
-        request.setLatitude(origin.latitude());
-        request.setLongitude(origin.longitude());
         request.setStatus(LogisticsRequestStatus.REQUESTED);
-        request.setTruckBookingId(truckBooking.bookingId());
+        request.setTruckId(truckBooking.truckId());
+        request.setTruckBookingStatus(TruckBookingStatus.BOOKED);
         logisticsRequestRepository.save(request);
 
-        return new LogisticsAcceptResult(request.getId(), request.getStatus(), matches, weatherRisk, truckBooking);
+        return new LogisticsAcceptResult(request.getId(), request.getStatus(), matches, weatherSnapshot, truckBooking);
     }
 
     @Transactional
