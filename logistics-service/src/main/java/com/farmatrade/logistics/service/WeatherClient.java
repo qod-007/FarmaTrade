@@ -1,63 +1,81 @@
 package com.farmatrade.logistics.service;
 
+import com.farmatrade.logistics.dto.DailyForecast;
 import com.farmatrade.logistics.dto.GeoPoint;
-import com.farmatrade.logistics.dto.WeatherRisk;
+import com.farmatrade.logistics.dto.WeatherSnapshot;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class WeatherClient {
 
     private final RestClient openMeteoRestClient;
+    private final WeatherRiskCalculator weatherRiskCalculator;
 
-    public WeatherClient(RestClient openMeteoRestClient) {
+    public WeatherClient(RestClient openMeteoRestClient, WeatherRiskCalculator weatherRiskCalculator) {
         this.openMeteoRestClient = openMeteoRestClient;
+        this.weatherRiskCalculator = weatherRiskCalculator;
     }
 
     @SuppressWarnings("unchecked")
-    public WeatherRisk checkSpoilageRisk(GeoPoint location) {
+    public WeatherSnapshot getSnapshot(GeoPoint location, String locationName) {
         Map<String, Object> response = openMeteoRestClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/v1/forecast")
                         .queryParam("latitude", location.latitude())
                         .queryParam("longitude", location.longitude())
-                        .queryParam("current", "temperature_2m,precipitation")
-                        .queryParam("forecast_days", 1)
+                        .queryParam("current", "temperature_2m,relative_humidity_2m")
+                        .queryParam("daily", "temperature_2m_min,temperature_2m_max,relative_humidity_2m_mean,precipitation_sum")
+                        .queryParam("forecast_days", 3)
+                        .queryParam("timezone", "auto")
                         .build())
                 .retrieve()
-                .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {
                 });
 
-        Map<String, Object> current = response != null ? (Map<String, Object>) response.get("current") : null;
-        Double temperatureC = current != null ? toDouble(current.get("temperature_2m")) : null;
-        Double precipitationMm = current != null ? toDouble(current.get("precipitation")) : null;
+        Map<String, Object> current = (Map<String, Object>) response.get("current");
+        Map<String, Object> daily = (Map<String, Object>) response.get("daily");
 
-        return classify(temperatureC, precipitationMm);
+        double currentTempC = toDouble(current.get("temperature_2m"));
+        double currentHumidityPct = toDouble(current.get("relative_humidity_2m"));
+
+        return new WeatherSnapshot(
+                locationName,
+                currentTempC,
+                currentHumidityPct,
+                weatherRiskCalculator.classify(currentTempC, currentHumidityPct),
+                buildForecast(daily)
+        );
     }
 
-    private WeatherRisk classify(Double temperatureC, Double precipitationMm) {
-        double precipitation = precipitationMm != null ? precipitationMm : 0.0;
-        double temperature = temperatureC != null ? temperatureC : 0.0;
+    @SuppressWarnings("unchecked")
+    private List<DailyForecast> buildForecast(Map<String, Object> daily) {
+        List<String> dates = (List<String>) daily.get("time");
+        List<?> minTemps = (List<?>) daily.get("temperature_2m_min");
+        List<?> maxTemps = (List<?>) daily.get("temperature_2m_max");
+        List<?> avgHumidity = (List<?>) daily.get("relative_humidity_2m_mean");
+        List<?> precipitation = (List<?>) daily.get("precipitation_sum");
 
-        if (precipitation > 5.0) {
-            return new WeatherRisk("HIGH", temperatureC, precipitationMm,
-                    "Heavy precipitation forecast may delay transport and increase spoilage risk.");
+        List<DailyForecast> forecast = new ArrayList<>();
+        for (int i = 0; i < dates.size(); i++) {
+            forecast.add(new DailyForecast(
+                    LocalDate.parse(dates.get(i)),
+                    toDouble(minTemps.get(i)),
+                    toDouble(maxTemps.get(i)),
+                    toDouble(avgHumidity.get(i)),
+                    toDouble(precipitation.get(i))
+            ));
         }
-        if (temperature > 38.0) {
-            return new WeatherRisk("HIGH", temperatureC, precipitationMm,
-                    "Extreme heat increases spoilage risk for unrefrigerated transit.");
-        }
-        if (precipitation > 0.0 || temperature > 32.0) {
-            return new WeatherRisk("MEDIUM", temperatureC, precipitationMm,
-                    "Mild precipitation or heat may pose some spoilage/delay risk.");
-        }
-        return new WeatherRisk("LOW", temperatureC, precipitationMm,
-                "Weather conditions are favorable for transport.");
+        return forecast;
     }
 
-    private Double toDouble(Object value) {
-        return value == null ? null : Double.parseDouble(value.toString());
+    private double toDouble(Object value) {
+        return value == null ? 0.0 : Double.parseDouble(value.toString());
     }
 }

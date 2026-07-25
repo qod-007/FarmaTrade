@@ -12,7 +12,8 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoNearbyFacilityException.class)
-    public ResponseEntity<Map<String, Object>> handleNoNearbyFacility(NoNearbyFacilityException ex) {
+    public ResponseEntity<Map<String, Object>>
+     handleNoNearbyFacility(NoNearbyFacilityException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
                 "error", "NO_NEARBY_FACILITY",
                 "message", "No partner facility nearby. " + ex.getMessage(),

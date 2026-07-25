@@ -49,8 +49,12 @@ public class LogisticsRequest {
     @Column(nullable = false, length = 20)
     private LogisticsRequestStatus status = LogisticsRequestStatus.PENDING_CHOICE;
 
-    @Column(name = "truck_booking_id")
-    private Long truckBookingId;
+    @Column(name = "truck_id")
+    private Long truckId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "truck_booking_status", length = 20)
+    private TruckBookingStatus truckBookingStatus;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

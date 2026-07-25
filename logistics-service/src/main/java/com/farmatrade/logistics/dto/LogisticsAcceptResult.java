@@ -8,7 +8,7 @@ public record LogisticsAcceptResult(
         Long requestId,
         LogisticsRequestStatus status,
         List<ColdStorageMatch> coldStorageMatches,
-        WeatherRisk weatherRisk,
-        TruckBooking truckBooking
+        WeatherSnapshot weatherSnapshot,
+        TruckBookingResult truckBooking
 ) {
 }
