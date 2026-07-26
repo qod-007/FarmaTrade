@@ -2,10 +2,12 @@ package com.farmatrade.billing.service;
 
 import com.farmatrade.billing.dto.SaleCompletedRequest;
 import com.farmatrade.billing.entity.Invoice;
+import com.farmatrade.billing.exception.InvoiceNotFoundException;
 import com.farmatrade.billing.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -26,5 +28,18 @@ public class InvoiceService {
                 .build();
 
         return invoiceRepository.save(invoice);
+    }
+
+    public Invoice getInvoice(Long invoiceId) {
+        return invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new InvoiceNotFoundException("Invoice not found with ID: " + invoiceId));
+    }
+
+    public List<Invoice> getBuyerInvoices(Long buyerId) {
+        return invoiceRepository.findByBuyerId(buyerId);
+    }
+
+    public List<Invoice> getFarmerInvoices(Long farmerId) {
+        return invoiceRepository.findByFarmerId(farmerId);
     }
 }
