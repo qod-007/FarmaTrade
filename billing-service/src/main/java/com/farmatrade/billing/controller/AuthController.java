@@ -6,11 +6,13 @@ import com.farmatrade.billing.dto.RegisterRequest;
 import com.farmatrade.billing.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
 
     private final AuthService authService;
@@ -18,17 +20,16 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @RequestBody RegisterRequest request) {
 
-        System.out.println("========== REGISTER REQUEST ==========");
-        System.out.println("Name     : " + request.getFullName());
-        System.out.println("Email    : " + request.getEmail());
-        System.out.println("Password : " + request.getPassword());
-        System.out.println("Role     : " + request.getRole());
+        log.info("Registration request received for email: {}", request.getEmail());
 
         return authService.register(request);
     }
 
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
+
+        log.info("Login request received for email: {}", request.getEmail());
+
         return authService.login(request);
     }
 }
