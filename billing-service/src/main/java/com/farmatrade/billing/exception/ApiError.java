@@ -6,15 +6,15 @@ public class ApiError {
 
     private LocalDateTime timestamp;
     private int status;
-    private String error;
+    private String message;
 
     public ApiError() {
     }
 
-    public ApiError(LocalDateTime timestamp, int status, String error) {
+    public ApiError(LocalDateTime timestamp, int status, String message) {
         this.timestamp = timestamp;
         this.status = status;
-        this.error = error;
+        this.message = message;
     }
 
     public LocalDateTime getTimestamp() {
@@ -33,11 +33,11 @@ public class ApiError {
         this.status = status;
     }
 
-    public String getError() {
-        return error;
+    public String getMessage() {
+        return message;
     }
 
-    public void setError(String error) {
-        this.error = error;
+    public void setMessage(String message) {
+        this.message = message;
     }
 }
