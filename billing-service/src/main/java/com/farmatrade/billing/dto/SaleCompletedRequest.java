@@ -26,10 +26,36 @@ public class SaleCompletedRequest {
     @Positive(message = "Farmer ID must be greater than 0")
     private Long farmerId;
 
+    @NotNull(message = "Lot ID is required")
+    @Positive(message = "Lot ID must be greater than 0")
+    private Long lotId;
+
+    @NotBlank(message = "Crop name is required")
+    private String cropName;
+
+    @NotNull(message = "Quantity is required")
+    @Positive(message = "Quantity must be greater than 0")
+    private Double quantity;
+
     @NotNull(message = "Amount is required")
     @Positive(message = "Amount must be greater than 0")
     private Double amount;
 
-    @NotBlank(message = "Lot Number is required")
-    private String lotNumber;
+    @NotNull(message = "GST is required")
+    @Positive(message = "GST must be greater than or equal to 0")
+    private Double gst;
+
+    @NotNull(message = "Platform fee is required")
+    @Positive(message = "Platform fee must be greater than or equal to 0")
+    private Double platformFee;
+
+    @NotNull(message = "Total amount is required")
+    @Positive(message = "Total amount must be greater than 0")
+    private Double totalAmount;
+
+    @NotBlank(message = "Payment method is required")
+    private String paymentMethod;
+
+    @NotNull(message = "Logistics status is required")
+    private Boolean logisticsAccepted;
 }
