@@ -2,6 +2,7 @@ package com.farmatrade.billing.service;
 
 import com.farmatrade.billing.dto.SaleCompletedRequest;
 import com.farmatrade.billing.entity.Invoice;
+import com.farmatrade.billing.entity.InvoiceStatus;
 import com.farmatrade.billing.exception.InvoiceNotFoundException;
 import com.farmatrade.billing.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,7 @@ public class InvoiceService {
                 .paymentMethod(request.getPaymentMethod())
                 .logisticsAccepted(request.getLogisticsAccepted())
                 .invoiceNumber("INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
-                .status("PENDING")
+                .status(InvoiceStatus.PENDING)
                 .build();
 
         return invoiceRepository.save(invoice);

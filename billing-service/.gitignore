@@ -1,4 +1,11 @@
 target/
+*.log
+logs/
+*.bak
+*.tmp
+*.swp
 .idea/
 .vscode/
-*.log
+*.iml
+invoice.pdf
+.DS_Store

@@ -54,8 +54,9 @@ public class Invoice {
     @Column(nullable = false, unique = true)
     private String invoiceNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status;
+    private InvoiceStatus status;
 
     private String razorpayOrderId;
 
@@ -71,5 +72,9 @@ public class Invoice {
     @PrePersist
     public void onCreate() {
         createdAt = LocalDateTime.now();
+
+        if (status == null) {
+            status = InvoiceStatus.PENDING;
+        }
     }
 }

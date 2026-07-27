@@ -1,17 +1,30 @@
-FROM eclipse-temurin:21-jdk
+# =========================
+# Build Stage
+# =========================
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
+COPY pom.xml .
 COPY .mvn .mvn
 COPY mvnw .
-COPY pom.xml .
 RUN chmod +x mvnw
+
 RUN ./mvnw dependency:go-offline
 
-COPY src src
+COPY src ./src
 
 RUN ./mvnw clean package -DskipTests
 
-EXPOSE 8084
+# =========================
+# Runtime Stage
+# =========================
+FROM eclipse-temurin:21-jre
 
-ENTRYPOINT ["java","-jar","target/billing-service-0.0.1-SNAPSHOT.jar"]
+WORKDIR /app
+
+COPY --from=builder /app/target/billing-service-0.0.1-SNAPSHOT.jar app.jar
+
+EXPOSE 8085
+
+ENTRYPOINT ["java","-jar","app.jar"]
