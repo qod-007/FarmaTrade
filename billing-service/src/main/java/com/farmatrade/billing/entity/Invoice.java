@@ -28,9 +28,30 @@ public class Invoice {
     private Long farmerId;
 
     @Column(nullable = false)
+    private Long lotId;
+
+    @Column(nullable = false)
+    private String cropName;
+
+    @Column(nullable = false)
+    private Double quantity;
+
+    @Column(nullable = false)
     private Double amount;
 
     @Column(nullable = false)
+    private Double gst;
+
+    @Column(nullable = false)
+    private Double platformFee;
+
+    @Column(nullable = false)
+    private Double totalAmount;
+
+    @Column(nullable = false)
+    private String paymentMethod;
+
+    @Column(nullable = false, unique = true)
     private String invoiceNumber;
 
     @Column(nullable = false)
@@ -39,6 +60,9 @@ public class Invoice {
     private String razorpayOrderId;
 
     private String razorpayPaymentId;
+
+    @Column(nullable = false)
+    private Boolean logisticsAccepted;
 
     private LocalDateTime createdAt;
 

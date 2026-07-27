@@ -22,7 +22,15 @@ public class InvoiceService {
                 .saleId(request.getSaleId())
                 .buyerId(request.getBuyerId())
                 .farmerId(request.getFarmerId())
+                .lotId(request.getLotId())
+                .cropName(request.getCropName())
+                .quantity(request.getQuantity())
                 .amount(request.getAmount())
+                .gst(request.getGst())
+                .platformFee(request.getPlatformFee())
+                .totalAmount(request.getTotalAmount())
+                .paymentMethod(request.getPaymentMethod())
+                .logisticsAccepted(request.getLogisticsAccepted())
                 .invoiceNumber("INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .status("PENDING")
                 .build();
@@ -32,7 +40,8 @@ public class InvoiceService {
 
     public Invoice getInvoice(Long invoiceId) {
         return invoiceRepository.findById(invoiceId)
-                .orElseThrow(() -> new InvoiceNotFoundException("Invoice not found with ID: " + invoiceId));
+                .orElseThrow(() ->
+                        new InvoiceNotFoundException("Invoice not found with ID: " + invoiceId));
     }
 
     public List<Invoice> getBuyerInvoices(Long buyerId) {
