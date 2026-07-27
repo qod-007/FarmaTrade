@@ -1,8 +1,10 @@
 package com.farmatrade.billing.controller;
 
+import com.farmatrade.billing.dto.SaleCompletedRequest;
 import com.farmatrade.billing.entity.Invoice;
 import com.farmatrade.billing.service.InvoiceService;
 import com.farmatrade.billing.service.PdfInvoiceService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -20,19 +22,26 @@ public class InvoiceController {
     private final InvoiceService invoiceService;
     private final PdfInvoiceService pdfInvoiceService;
 
+    @PostMapping
+    public ResponseEntity<Invoice> createInvoice(
+            @Valid @RequestBody SaleCompletedRequest request) {
+
+        return ResponseEntity.ok(invoiceService.createPendingInvoice(request));
+    }
+
     @GetMapping("/{invoiceId}")
-    public Invoice getInvoice(@PathVariable Long invoiceId) {
-        return invoiceService.getInvoice(invoiceId);
+    public ResponseEntity<Invoice> getInvoice(@PathVariable Long invoiceId) {
+        return ResponseEntity.ok(invoiceService.getInvoice(invoiceId));
     }
 
     @GetMapping("/buyer/{buyerId}")
-    public List<Invoice> getBuyerInvoices(@PathVariable Long buyerId) {
-        return invoiceService.getBuyerInvoices(buyerId);
+    public ResponseEntity<List<Invoice>> getBuyerInvoices(@PathVariable Long buyerId) {
+        return ResponseEntity.ok(invoiceService.getBuyerInvoices(buyerId));
     }
 
     @GetMapping("/farmer/{farmerId}")
-    public List<Invoice> getFarmerInvoices(@PathVariable Long farmerId) {
-        return invoiceService.getFarmerInvoices(farmerId);
+    public ResponseEntity<List<Invoice>> getFarmerInvoices(@PathVariable Long farmerId) {
+        return ResponseEntity.ok(invoiceService.getFarmerInvoices(farmerId));
     }
 
     @GetMapping("/{invoiceId}/pdf")
