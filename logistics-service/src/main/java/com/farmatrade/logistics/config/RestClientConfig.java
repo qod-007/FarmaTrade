@@ -26,4 +26,19 @@ public class RestClientConfig {
                 .baseUrl(baseUrl)
                 .build();
     }
+
+    /**
+     * STOP-GAP service-to-service credential (see bidding-service's WebClientConfig Javadoc for
+     * the full rationale) -- there is no client-credentials flow from auth-service yet, so the
+     * shared internal-service token is attached as a static bearer credential on every call.
+     */
+    @Bean
+    public RestClient billingServiceRestClient(
+            @Value("${billing-service.base-url}") String baseUrl,
+            @Value("${internal-service.token}") String internalServiceToken) {
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + internalServiceToken)
+                .build();
+    }
 }

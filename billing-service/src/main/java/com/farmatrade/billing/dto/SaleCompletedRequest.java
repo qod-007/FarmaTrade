@@ -3,6 +3,7 @@ package com.farmatrade.billing.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -42,11 +43,11 @@ public class SaleCompletedRequest {
     private Double amount;
 
     @NotNull(message = "GST is required")
-    @Positive(message = "GST must be greater than or equal to 0")
+    @PositiveOrZero(message = "GST must be greater than or equal to 0")
     private Double gst;
 
     @NotNull(message = "Platform fee is required")
-    @Positive(message = "Platform fee must be greater than or equal to 0")
+    @PositiveOrZero(message = "Platform fee must be greater than or equal to 0")
     private Double platformFee;
 
     @NotNull(message = "Total amount is required")

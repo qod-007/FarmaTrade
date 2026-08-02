@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -55,6 +56,39 @@ public class LogisticsRequest {
     @Enumerated(EnumType.STRING)
     @Column(name = "truck_booking_status", length = 20)
     private TruckBookingStatus truckBookingStatus;
+
+    // Sale details carried through from bidding-service (see OptInRequest) so accept()/decline()
+    // can notify Billing Service with the real logisticsAccepted outcome -- see BillingServiceClient.
+    // Nullable at the DB level even though OptInRequest requires them for the real flow: some
+    // existing tests (e.g. TruckBookingLifecycleIT) persist a bare-bones LogisticsRequest to
+    // exercise truck-booking mechanics only, unrelated to billing.
+    @Column(name = "sale_id")
+    private Long saleId;
+
+    @Column(name = "amount", precision = 12, scale = 2)
+    private BigDecimal amount;
+
+    @Column(name = "crop_name")
+    private String cropName;
+
+    @Column(name = "quantity")
+    private Double quantity;
+
+    @Column(name = "gst", precision = 12, scale = 2)
+    private BigDecimal gst;
+
+    @Column(name = "platform_fee", precision = 12, scale = 2)
+    private BigDecimal platformFee;
+
+    @Column(name = "total_amount", precision = 12, scale = 2)
+    private BigDecimal totalAmount;
+
+    @Column(name = "payment_method")
+    private String paymentMethod;
+
+    // Null until accept()/decline() attempts the Billing Service call; true/false after.
+    @Column(name = "billing_notified")
+    private Boolean billingNotified;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

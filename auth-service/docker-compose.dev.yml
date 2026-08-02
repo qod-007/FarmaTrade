@@ -1,3 +1,6 @@
+# Joins the shared "farmatrade-net" external network so logistics-service and billing-service can
+# resolve this container by hostname for JWKS validation. Create the network once before starting
+# any service: docker network create farmatrade-net
 services:
   mysql:
     image: mysql:8.4
@@ -15,6 +18,14 @@ services:
       retries: 10
     volumes:
       - auth-mysql-data:/var/lib/mysql
+    # Deliberately NOT on farmatrade-net: every service's DB container was named "mysql" and all
+    # joined the same shared network, so Docker's embedded DNS returned multiple IPs for the
+    # hostname "mysql" once more than one stack was up at once -- verified empirically via
+    # `docker run --network farmatrade-net busybox nslookup mysql`, which returned three different
+    # container IPs (logistics/billing/lot), and a real failure where billing-service's app
+    # connected to the wrong "mysql" and got "Unknown database 'farmatrade_billing'". The app
+    # container only needs to reach ITS OWN db, via the project-private default network Compose
+    # creates automatically for this file.
 
   auth-service:
     build: .
@@ -39,12 +50,15 @@ services:
       INITIAL_ADMIN_NAME: Initial Admin
       INITIAL_ADMIN_EMAIL: admin@example.invalid
       INITIAL_ADMIN_MOBILE: "9000000000"
-      INITIAL_ADMIN_PASSWORD: replace-with-strong-password
+      INITIAL_ADMIN_PASSWORD: Replace-With-1-Strong-Pass!
       INITIAL_ADMIN_AADHAAR: "900000000002"
     secrets:
       - farmatrade_auth_private_key.pem
     ports:
       - "8081:8081"
+    networks:
+      - farmatrade-net
+      - default
 
 secrets:
   farmatrade_auth_private_key.pem:
@@ -52,3 +66,7 @@ secrets:
 
 volumes:
   auth-mysql-data:
+
+networks:
+  farmatrade-net:
+    external: true

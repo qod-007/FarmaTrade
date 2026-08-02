@@ -48,7 +48,15 @@ public class PdfInvoiceService {
             document.add(new Paragraph("Sale ID        : " + invoice.getSaleId()));
             document.add(new Paragraph("Buyer ID       : " + invoice.getBuyerId()));
             document.add(new Paragraph("Farmer ID      : " + invoice.getFarmerId()));
-            document.add(new Paragraph("Amount         : ₹ " + invoice.getAmount()));
+            document.add(new Paragraph("Crop           : " + invoice.getCropName()));
+            document.add(new Paragraph(" "));
+            // Previously only "Amount" (the base winning price) was shown, with no breakdown --
+            // a buyer looking at the PDF had no way to see how the total was actually made up.
+            document.add(new Paragraph("Winning price  : ₹ " + invoice.getAmount()));
+            document.add(new Paragraph("Platform fee   : ₹ " + invoice.getPlatformFee()));
+            document.add(new Paragraph("GST            : ₹ " + invoice.getGst()));
+            document.add(new Paragraph("Grand total    : ₹ " + invoice.getTotalAmount()));
+            document.add(new Paragraph(" "));
             document.add(new Paragraph("Status         : " + invoice.getStatus()));
             document.add(new Paragraph("Order ID       : " + invoice.getRazorpayOrderId()));
             document.add(new Paragraph("Payment ID     : " + invoice.getRazorpayPaymentId()));
