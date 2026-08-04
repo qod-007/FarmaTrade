@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
   const registerAndLogin = useCallback(
     async (role, details) => {
       await authService.register(role, details);
-      return login(role, { email: details.email, password: details.password });
+      return login(role, { identifier: details.email, password: details.password });
     },
     [login]
   );

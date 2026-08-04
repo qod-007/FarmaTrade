@@ -41,3 +41,15 @@ export function searchLotsByCrop(cropName) {
 export function cancelLot(id, token) {
   return client.delete(`/api/lots/${id}`, token);
 }
+
+// Unlike createLot, LotController's PUT /api/lots/{id} expects the CreateLotRequest fields as a
+// single JSON string under a "lot" part, not as individual form fields -- a different contract
+// from creation, not a typo.
+export function updateLot(id, fields, image, token) {
+  const formData = new FormData();
+  formData.append('lot', JSON.stringify(fields));
+  if (image) {
+    formData.append('image', image);
+  }
+  return client.putForm(`/api/lots/${id}`, formData, token);
+}

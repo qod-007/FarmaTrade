@@ -9,6 +9,7 @@ import { AuthHomePage } from './pages/auth-home-page';
 import { AuthLoginPage } from './pages/auth-login-page';
 import { AuthRegisterPage } from './pages/auth-register-page';
 import { LotCreatePage } from './pages/lot-create-page';
+import { LotEditPage } from './pages/lot-edit-page';
 import { LotDashboardPage } from './pages/lot-dashboard-page';
 import { LotSalesHistoryPage } from './pages/lot-sales-history-page';
 import { LotBrowsePage } from './pages/lot-browse-page';
@@ -40,6 +41,7 @@ function App() {
                 <Route element={<RoleRoute allow={['FARMER']} />}>
                   <Route path="/farmer/dashboard" element={<LotDashboardPage />} />
                   <Route path="/farmer/create-lot" element={<LotCreatePage />} />
+                  <Route path="/farmer/lots/:id/edit" element={<LotEditPage />} />
                   <Route path="/farmer/sales-history" element={<LotSalesHistoryPage />} />
                 </Route>
 

@@ -1,7 +1,7 @@
 package com.farmatrade.auth.controller;
 
 import com.farmatrade.auth.dto.AccountStatusRequest;
-import com.farmatrade.auth.dto.UserProfileResponse;
+import com.farmatrade.auth.dto.AdminUserResponse;
 import com.farmatrade.auth.entity.Role;
 import com.farmatrade.auth.service.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,7 +42,7 @@ public class AdminUserController {
                     @ApiResponse(responseCode = "403", description = "Authenticated user is not ADMIN")
             }
     )
-    public Page<UserProfileResponse> listUsers(
+    public Page<AdminUserResponse> listUsers(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) Boolean enabled,
@@ -62,7 +62,7 @@ public class AdminUserController {
                     @ApiResponse(responseCode = "403", description = "Not allowed")
             }
     )
-    public ResponseEntity<UserProfileResponse> setStatus(
+    public ResponseEntity<AdminUserResponse> setStatus(
             @PathVariable Long id,
             @Valid @RequestBody AccountStatusRequest request,
             Authentication authentication

@@ -14,8 +14,8 @@ const REGISTER_PATH_BY_ROLE = {
   ADMIN: '/api/auth/register/admin',
 };
 
-export function login(role, { email, password }) {
-  return client.post(LOGIN_PATH_BY_ROLE[role], { email, password });
+export function login(role, { identifier, password }) {
+  return client.post(LOGIN_PATH_BY_ROLE[role], { identifier, password });
 }
 
 export function register(role, { fullName, email, mobile, password, aadhaar }, token) {

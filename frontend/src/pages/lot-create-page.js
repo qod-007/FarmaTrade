@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -9,6 +9,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { useAuth } from '../hooks/auth-hook';
 import * as lotService from '../services/lot-service';
 import * as biddingService from '../services/bidding-service';
+import { forwardGeocode, reverseGeocode } from '../utils/geocoding';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -22,34 +23,6 @@ const INDIA_CENTER = [20.5937, 78.9629];
 // "auction end." Treated as a listing expiry rather than a bidding deadline.
 const FIXED_PRICE_LISTING_DAYS = 30;
 
-// Reverse-geocodes a map click into a short "City, State" style name, using Nominatim -- the
-// same free OpenStreetMap geocoding service logistics-service already uses on the backend for
-// forward geocoding, so this is a consistent choice rather than a new dependency. Nominatim's
-// own reverse endpoint returns a very long, full-postal-address display_name; this instead
-// builds a short name from the structured address fields, matching the "e.g. Nashik, MH" style
-// the location field already asks for.
-async function reverseGeocode(lat, lng) {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10`,
-      { headers: { Accept: 'application/json' } }
-    );
-    if (!response.ok) {
-      return null;
-    }
-    const data = await response.json();
-    const address = data.address || {};
-    const place = address.city || address.town || address.village || address.county || address.state_district;
-    const state = address.state;
-    if (place && state) {
-      return `${place}, ${state}`;
-    }
-    return place || state || data.display_name || null;
-  } catch {
-    return null;
-  }
-}
-
 function LocationPicker({ position, onPick }) {
   useMapEvents({
     click(event) {
@@ -57,6 +30,19 @@ function LocationPicker({ position, onPick }) {
     },
   });
   return position ? <Marker position={position} /> : null;
+}
+
+// MapContainer's own `center` prop only applies once, on first mount -- it doesn't move the map
+// when `position` changes afterward. This re-centers the view whenever a location is found by
+// typing a place name, without affecting map clicks (which already place the marker directly).
+function MapRecenter({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) {
+      map.setView([position.lat, position.lng], 12);
+    }
+  }, [position, map]);
+  return null;
 }
 
 export function LotCreatePage() {
@@ -74,6 +60,7 @@ export function LotCreatePage() {
   const [locationName, setLocationName] = useState('');
   const [position, setPosition] = useState(null);
   const [locatingName, setLocatingName] = useState(false);
+  const [findingOnMap, setFindingOnMap] = useState(false);
   const [image, setImage] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -88,6 +75,23 @@ export function LotCreatePage() {
     // can still freely edit the text field afterward if the auto-filled name isn't quite right.
     if (name) {
       setLocationName(name);
+    }
+  }
+
+  // The other direction of handleMapPick: typing a place name moves the marker instead of
+  // clicking it into place, for whichever of the two feels easier to the farmer.
+  async function handleFindOnMap() {
+    if (!locationName.trim()) {
+      return;
+    }
+    setError('');
+    setFindingOnMap(true);
+    const coords = await forwardGeocode(locationName.trim());
+    setFindingOnMap(false);
+    if (coords) {
+      setPosition(coords);
+    } else {
+      setError("Could not find that place on the map. Try a different spelling, or click the map directly.");
     }
   }
 
@@ -259,19 +263,32 @@ export function LotCreatePage() {
 
             <div className="field">
               <label className="field-label" htmlFor="locationName">Lot location</label>
-              <input
-                id="locationName"
-                className="input"
-                value={locationName}
-                onChange={(e) => setLocationName(e.target.value)}
-                placeholder="e.g. Nashik, MH"
-                required
-              />
-              <span className="field-hint">Click the map to set the exact pickup point.</span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  id="locationName"
+                  className="input"
+                  value={locationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleFindOnMap();
+                    }
+                  }}
+                  placeholder="e.g. Nashik, MH"
+                  required
+                  style={{ flex: 1 }}
+                />
+                <button type="button" className="btn btn-secondary" onClick={handleFindOnMap} disabled={findingOnMap}>
+                  {findingOnMap ? 'Finding…' : 'Find on map'}
+                </button>
+              </div>
+              <span className="field-hint">Type a city/state and click "Find on map", or click the map directly to set the exact pickup point.</span>
               <div style={{ height: 260, marginTop: 8, borderRadius: 'var(--radius)', overflow: 'hidden' }}>
                 <MapContainer center={INDIA_CENTER} zoom={5} style={{ height: '100%', width: '100%' }}>
                   <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                   <LocationPicker position={position} onPick={handleMapPick} />
+                  <MapRecenter position={position} />
                 </MapContainer>
               </div>
               {position ? (

@@ -220,7 +220,7 @@ class Phase4SecurityIntegrationTest {
         return mockMvc.perform(post("/api/auth/login/" + portal)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"email":"%s","password":"%s"}
+                        {"identifier":"%s","password":"%s"}
                         """.formatted(email, password)));
     }
 

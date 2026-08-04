@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     Optional<User> findByEmailIgnoreCase(String email);
+    Optional<User> findByEmailIgnoreCaseOrMobile(String email, String mobile);
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByMobile(String mobile);
     boolean existsByAadhaarHash(String aadhaarHash);

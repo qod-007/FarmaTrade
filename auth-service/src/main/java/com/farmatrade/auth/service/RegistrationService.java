@@ -36,15 +36,15 @@ public class RegistrationService {
     @Transactional
     public UserRegistrationResponse register(RegisterRequest request, Role role, Long createdByAdminId) {
         validatePasswordStrength(request.password());
-        String aadhaarHash = aadhaarValidationService.hash(request.aadhaar());
-        rejectDuplicates(request, aadhaarHash);
+        String aadhaar = aadhaarValidationService.normalize(request.aadhaar());
+        rejectDuplicates(request, aadhaar);
 
         User user = new User();
         user.setFullName(request.fullName().trim());
         user.setEmail(request.email().trim().toLowerCase());
         user.setMobile(request.mobile().trim());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setAadhaarHash(aadhaarHash);
+        user.setAadhaarHash(aadhaar);
         user.setRole(role);
         user.setCreatedByAdminId(createdByAdminId);
         user.setEnabled(true);

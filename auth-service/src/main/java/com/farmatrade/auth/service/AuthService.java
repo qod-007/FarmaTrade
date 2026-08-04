@@ -47,8 +47,8 @@ public class AuthService {
 
     @Transactional(noRollbackFor = InvalidCredentialsException.class)
     public JwtResponse login(LoginRequest request, Role requiredRole) {
-        String normalizedEmail = request.email().trim().toLowerCase();
-        User user = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+        String identifier = request.identifier().trim();
+        User user = userRepository.findByEmailIgnoreCaseOrMobile(identifier, identifier).orElse(null);
         if (user == null) {
             auditService.record("FAILED_LOGIN", null, null, "Failed login attempt");
             throw new InvalidCredentialsException();

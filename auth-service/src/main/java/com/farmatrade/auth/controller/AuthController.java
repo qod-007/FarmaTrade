@@ -34,13 +34,13 @@ public class AuthController {
     @PostMapping("/login/farmer")
     @Operation(
             summary = "Farmer login",
-            description = "Authenticates only FARMER accounts and returns an RS256 JWT.",
+            description = "Authenticates only FARMER accounts (by email or phone number) and returns an RS256 JWT.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Login successful"),
                     @ApiResponse(responseCode = "400", description = "Invalid request"),
                     @ApiResponse(responseCode = "401", description = "Invalid credentials or wrong login portal")
             },
-            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = "{\"email\":\"farmer@example.com\",\"password\":\"StrongPass1!\"}")))
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = "{\"identifier\":\"farmer@example.com\",\"password\":\"StrongPass1!\"}")))
     )
     public ResponseEntity<JwtResponse> loginFarmer(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request, Role.FARMER));

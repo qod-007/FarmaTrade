@@ -12,7 +12,7 @@ export function AuthLoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState('FARMER');
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -22,7 +22,7 @@ export function AuthLoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(role, { email, password });
+      await login(role, { identifier, password });
       navigate(HOME_PATH_BY_ROLE[role]);
     } catch (err) {
       setError(err.message || 'Login failed.');
@@ -55,13 +55,13 @@ export function AuthLoginPage() {
 
           <form className="form" onSubmit={handleSubmit}>
             <div className="field">
-              <label className="field-label" htmlFor="email">Email</label>
+              <label className="field-label" htmlFor="identifier">Email or phone number</label>
               <input
-                id="email"
+                id="identifier"
                 className="input"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                type="text"
+                value={identifier}
+                onChange={(event) => setIdentifier(event.target.value)}
                 required
               />
             </div>
@@ -83,7 +83,7 @@ export function AuthLoginPage() {
           </form>
 
           <p>
-            New to FarmaTrade? <Link to="/register">Create an account</Link>
+            New to FarmaTrade? <Link to={`/register?role=${role}`}>Create an account</Link>
           </p>
         </div>
       </div>

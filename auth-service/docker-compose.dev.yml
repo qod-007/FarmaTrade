@@ -38,7 +38,6 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/farmatrade_auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: farmatrade_auth_user
       DB_PASSWORD: replace-with-dev-password
-      AADHAAR_HASH_PEPPER: replace-with-at-least-32-random-characters
       AUTH_RSA_PRIVATE_KEY_FILE: /run/secrets/farmatrade_auth_private_key.pem
       AUTH_JWT_KID: farmatrade-auth-rs256-1
       AUTH_JWT_ISSUER: farmatrade-auth-service

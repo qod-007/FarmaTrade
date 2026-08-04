@@ -1,6 +1,6 @@
 package com.farmatrade.auth.service;
 
-import com.farmatrade.auth.dto.UserProfileResponse;
+import com.farmatrade.auth.dto.AdminUserResponse;
 import com.farmatrade.auth.entity.Role;
 import com.farmatrade.auth.entity.User;
 import com.farmatrade.auth.exception.ForbiddenOperationException;
@@ -26,12 +26,12 @@ public class AdminUserService {
     }
 
     @Transactional(readOnly = true)
-    public Page<UserProfileResponse> listUsers(String search, Role role, Boolean enabled, Pageable pageable) {
-        return userRepository.findAll(filter(search, role, enabled), pageable).map(UserProfileResponse::from);
+    public Page<AdminUserResponse> listUsers(String search, Role role, Boolean enabled, Pageable pageable) {
+        return userRepository.findAll(filter(search, role, enabled), pageable).map(AdminUserResponse::from);
     }
 
     @Transactional
-    public UserProfileResponse setEnabled(Long actingAdminId, Long targetUserId, boolean enabled) {
+    public AdminUserResponse setEnabled(Long actingAdminId, Long targetUserId, boolean enabled) {
         User target = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         if (target.getId().equals(actingAdminId) && !enabled) {
@@ -52,7 +52,7 @@ public class AdminUserService {
                 saved.getId(),
                 enabled ? "Account enabled by Admin" : "Account disabled by Admin"
         );
-        return UserProfileResponse.from(saved);
+        return AdminUserResponse.from(saved);
     }
 
     private Specification<User> filter(String search, Role role, Boolean enabled) {

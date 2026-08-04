@@ -33,6 +33,7 @@ class UserRepositoryTest {
         assertThat(userRepository.existsByMobile("9000000001")).isTrue();
         assertThat(userRepository.existsByAadhaarHash("aadhaar-hmac-sha256-placeholder")).isTrue();
         assertThat(userRepository.findByEmailIgnoreCase("phase1@example.com")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCaseOrMobile("no-match", "9000000001")).isPresent();
         assertThat(userRepository.existsByRole(Role.FARMER)).isTrue();
     }
 }

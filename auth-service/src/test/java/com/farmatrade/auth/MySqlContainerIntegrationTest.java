@@ -26,7 +26,6 @@ class MySqlContainerIntegrationTest {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
-        registry.add("aadhaar.hash.pepper", () -> "test-pepper-value-with-at-least-thirty-two-chars");
         registry.add("auth.jwt.allow-ephemeral-key", () -> "true");
     }
 
